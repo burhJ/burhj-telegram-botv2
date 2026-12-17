@@ -1,6 +1,6 @@
 # burhJ'nin Seçimleri — Telegram Bildirim Botu
 
-Sitedeki 13 kurala (Lig × Market × Oran Bandı) uyan maçlar için, maça **~1 saat kala** Telegram'a mesaj atar.
+Sitedeki 13 kurala (Lig × Market × Oran Bandı) uyan maçları **~36 saat kala** Telegram'dan bildirir, **~1 saat kala** da güncel oranla hatırlatır.
 GitHub Actions üzerinde 10 dakikada bir, ücretsiz çalışır; bilgisayarının açık olması gerekmez.
 
 ## Kurulum (yaklaşık 10 dakika)
@@ -37,21 +37,39 @@ Anahtarlar secret olarak saklanır; depo public olsa bile görünmez.
 Telegram'a "✅ Bildirim botu çalışıyor" mesajı gelmeli. Sonrası otomatik.
 
 ## Nasıl çalışır?
-- `/events` ucuyla 5 ligin önümüzdeki 75 dk içindeki maçlarını bulur (bu uç **kredi harcamaz**).
-- Sadece bu maçların Pinnacle oranını çeker: maç başına **1 kredi**, Süper Lig'de (2.5 Üst kuralı yüzünden) **2 kredi**.
-- Her maça yalnızca bir kez bakar, sonucu `state/durum.json`'a yazar → aynı maç iki kez bildirilmez.
-- Haftada ~60 maç ≈ ayda **250–300 kredi**. Ücretsiz plan 500 kredi; aynı anahtarı site de kullanıyorsa toplamı göz önünde tut.
+Bot iki aşamalı çalışır:
 
-## Örnek mesaj
+1. **Ön kontrol (maça ~36 saat kala):** Maçın Pinnacle oranını çeker ve 13 kuralla karşılaştırır. Eşleşirse "⭐ Yeni seçim" mesajı atar ve o anki oranı kaydeder.
+   Backtest verisi (football-data `PSH/PSA`, `P>2.5`) kapanıştan 1–2 gün önceki oranlar olduğu için kontrol bu zamana denk getirildi.
+2. **Hatırlatma (maça ~1 saat kala):** Seçilen maçların güncel oranını tekrar çeker. "Seçim anı → şimdi" karşılaştırmasıyla ve oranın hâlâ bantta olup olmadığı bilgisiyle hatırlatma atar.
+
+- `/events` ucu **kredi harcamaz**. Her maçın oranı bir kez çekilir: maç başına **1 kredi**, Süper Lig'de **2 kredi**. Seçilen maçlar için hatırlatmada bir kez daha çekilir.
+- Durum `state/durum.json`'da tutulur, böylece aynı mesaj iki kez gelmez.
+- Ayarlar ortam değişkenleriyle değiştirilebilir: `ON_KONTROL_SAAT` (varsayılan 36), `PENCERE_DK` (varsayılan 75).
+
+## Örnek mesajlar
+```
+⭐ Yeni seçim — burhJ'nin Seçimleri
+
+⚽ Amed SK vs Goztepe
+🏆 Süper Lig
+🕗 18.12.2026 20:00 (TSİ) — 30 sa 0 dk sonra
+
+🎯 MS 1 • Amed SK — 2.25
+   ⭐ Süper Lig • MS 1 (Ev) • 2.25-2.35
+
+🔔 Maça ~1 saat kala güncel oranla tekrar hatırlatacağım.
+```
 ```
 ⏰ Maç yaklaşıyor — burhJ'nin Seçimleri
 
 ⚽ Amed SK vs Goztepe
 🏆 Süper Lig
-🕗 18.12.2026 20:00 (TSİ) — 68 dk sonra
+🕗 18.12.2026 20:00 (TSİ) — 70 dk sonra
 
-🎯 MS 1 • Amed SK — 2.25
-   ⭐ Süper Lig • MS 1 (Ev) • 2.25-2.35
+🎯 MS 1 • Amed SK
+   Seçim anı: 2.25 → Şimdi: 2.38 (▲ +5.8%)
+   ⚠️ Bant dışına çıktı (2.25-2.35)
 ```
 
 ## Kuralları değiştirmek
@@ -59,6 +77,5 @@ Telegram'a "✅ Bildirim botu çalışıyor" mesajı gelmeli. Sonrası otomatik.
 (liste: `https://api.the-odds-api.com/v4/sports?apiKey=ANAHTAR` — bu çağrı da kredi harcamaz).
 
 ## Bilinmesi gerekenler
-- Oran **maça ~1 saat kala** kontrol edilir. Sitede gün önceden bantta görünen bir maçın oranı o arada bant dışına çıktıysa bildirim gelmez (bu bilinçli: bildirim anındaki oran kurala uyuyor demektir).
 - Bant sınırı: alt sınır dahil, üst hariç (2.25 → 2.25-2.35). Sitedeki hesap farklıysa `bantta_mi` fonksiyonunu değiştir.
 - 60 gün boyunca depoda hiç commit olmazsa GitHub zamanlanmış görevleri durdurur; sezon boyunca bot zaten durum dosyasını commit'lediği için sorun olmaz, uzun aradan sonra Actions sekmesinden tekrar etkinleştirmen yeterli.
