@@ -42,6 +42,7 @@ ON_KONTROL_SAAT = float(os.getenv("ON_KONTROL_SAAT", "36"))
 PENCERE_DK = int(os.getenv("PENCERE_DK", "75"))
 BOOKMAKER = os.getenv("BOOKMAKER", "pinnacle")
 SAKLAMA_GUN = 4  # kontrol kayıtları kaç gün tutulsun
+CANLILIK_GUN = 30  # bu kadar günde bir "hâlâ buradayım" commit'i (GitHub 60 gün kuralı)
 
 # Sitedeki lig adı -> The Odds API sport key
 LIGLER = {
@@ -355,9 +356,19 @@ def asama2_hatirlatma(durum, simdi):
     return hata
 
 
+def canlilik_kaydi(durum, simdi):
+    """GitHub 60 gün hareketsiz public depolarda zamanlanmış görevleri kapatır.
+    Ayda bir durum dosyasına tarih yazarak commit oluşmasını sağlar."""
+    son = durum.get("son_canlilik")
+    if not son or simdi - parse_iso(son) > timedelta(days=CANLILIK_GUN):
+        durum["son_canlilik"] = iso_z(simdi)
+        log("Canlılık kaydı güncellendi (60 gün sınırına karşı).")
+
+
 def main():
     simdi = datetime.now(timezone.utc)
     durum = durum_yukle()
+    canlilik_kaydi(durum, simdi)
     lig_anahtarlarini_dogrula()
     hata1 = asama1_on_kontrol(durum, simdi)
     hata2 = asama2_hatirlatma(durum, simdi)
