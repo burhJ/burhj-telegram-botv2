@@ -1,0 +1,46 @@
+name: Mac Bildirimi
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Sadece Telegram'a deneme mesajı gönder"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-bildirimi
+  cancel-in-progress: false
+
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Botu çalıştır
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bot.py ${{ inputs.test && '--test' || '' }}
+
+      - name: Durumu kaydet
+        if: always()
+        run: |
+          git config user.name "bildirim-bot"
+          git config user.email "bildirim-bot@users.noreply.github.com"
+          git add state/durum.json
+          git diff --cached --quiet || (git commit -m "durum güncellendi [skip ci]" && git push)
