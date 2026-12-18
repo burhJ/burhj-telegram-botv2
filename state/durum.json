@@ -1,15 +1,41 @@
 {
   "kontrol": {
+    "1f28fe807b802cbad109dce6cc6c4d7c": "2026-12-18T01:43:35Z",
     "2d1953b6e59e78fc4fa48b33501f0ed4": "2026-12-17T22:33:32Z",
+    "2ff05e8e8937a89b83cd5a39dc6ece49": "2026-12-18T01:43:35Z",
+    "35a3e963cb6e430287abe6e6e2f8cb37": "2026-12-18T01:43:35Z",
     "409fc477840fe4437aac6b3bc58de234": "2026-12-17T22:33:32Z",
     "55a14bce29704111c3648050324caa1f": "2026-12-17T22:33:32Z",
+    "605eac3313b1367fa84ee7bddc2e4fce": "2026-12-18T01:43:35Z",
+    "8ac5b003b54f97671b2b630b57721a36": "2026-12-18T01:43:35Z",
     "96cbc54c1ea6c6e96fbd93cfab86b736": "2026-12-17T22:33:32Z",
+    "9789a7f8225a374b763c6b2b9c925168": "2026-12-18T01:43:35Z",
     "a59c135ff20f24b122d68dc19653f8b5": "2026-12-17T22:33:32Z",
+    "b2f32707c4c710e7e6990083eb43f6c4": "2026-12-18T01:43:35Z",
+    "bab6fbb8177710d49f5fc7187ebc1dea": "2026-12-18T01:43:35Z",
     "d1f98c3fc3a70c5b287e38df88abfb23": "2026-12-17T22:33:32Z",
+    "d68263f80e37846c3f4acd72ba4ce01f": "2026-12-18T01:43:35Z",
     "dabea24cefadb8aaa223153c97fa0eb7": "2026-12-17T22:33:32Z",
     "f29d1de5158ec45a01d328bf59624bf1": "2026-12-17T22:33:32Z"
   },
   "secimler": {
+    "1f28fe807b802cbad109dce6cc6c4d7c": {
+      "baslangic": "2026-12-19T12:00:00Z",
+      "dep": "Dynamo Dresden",
+      "eslesmeler": [
+        {
+          "alt": 2.45,
+          "market": "MS2",
+          "oran": 2.48,
+          "ust": 2.55
+        }
+      ],
+      "ev": "Karlsruher SC",
+      "hatirlatildi": false,
+      "lig": "2. Bundesliga",
+      "secim_zamani": "2026-12-18T01:43:35Z",
+      "sport": "soccer_germany_bundesliga2"
+    },
     "d1f98c3fc3a70c5b287e38df88abfb23": {
       "baslangic": "2026-12-18T17:00:00Z",
       "dep": "Goztepe",
