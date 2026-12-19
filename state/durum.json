@@ -84,23 +84,6 @@
       "secim_zamani": "2026-12-18T07:17:00Z",
       "sport": "soccer_efl_champ"
     },
-    "d1f98c3fc3a70c5b287e38df88abfb23": {
-      "baslangic": "2026-12-18T17:00:00Z",
-      "dep": "Goztepe",
-      "eslesmeler": [
-        {
-          "alt": 2.25,
-          "market": "MS1",
-          "oran": 2.27,
-          "ust": 2.35
-        }
-      ],
-      "ev": "Amed SK",
-      "hatirlatildi": false,
-      "lig": "Süper Lig",
-      "secim_zamani": "2026-12-17T22:33:32Z",
-      "sport": "soccer_turkey_super_league"
-    },
     "ebc41bd1b9bad71c2a6bae1d6acea5f7": {
       "baslangic": "2026-12-19T15:00:00Z",
       "dep": "Wolverhampton Wanderers",
