@@ -85,6 +85,8 @@ CSV_SUTUNLAR = [
     "Tarih (TSİ)", "Lig", "Maç", "Tercih", "Kural Bandı",
     "Pinnacle (Seçim)", "Pinnacle (1 Saat Kala)", "Benim Oranım", "Bahis (TL)",
     "Skor", "Sonuç", "Kâr (Benim Oran, TL)", "Kâr (Pinnacle, TL)",
+    "Oran Farkı (%)", "Kâr Farkı (TL)",
+    "Birikmiş Ort. Oran Farkı (%)", "Birikmiş Kâr Farkı (TL)",
 ]
 
 
@@ -173,8 +175,23 @@ def durum_yukle(defter):
     return d
 
 
+def oran_farki(r):
+    """Benim oranım Pinnacle'a göre yüzde kaç farklı (ör. 2.20 vs 2.27 -> -3.1)."""
+    if isinstance(r.get("benim_oran"), (int, float)) and r.get("oynandi", True):
+        return (r["benim_oran"] / r["pinnacle_secim"] - 1) * 100
+    return None
+
+
+def kar_farki(r):
+    """Benim kârım ile aynı bahsin Pinnacle kârı arasındaki TL farkı."""
+    if isinstance(r.get("kar_benim"), (int, float)) and isinstance(r.get("kar_pinnacle"), (int, float)):
+        return r["kar_benim"] - r["kar_pinnacle"]
+    return None
+
+
 def csv_yaz(defter):
     satirlar = sorted(defter.values(), key=lambda r: (r["baslangic"], r["mac"], r["market"]))
+    farklar, toplam_kar_farki = [], 0.0
     KLASOR.mkdir(parents=True, exist_ok=True)
     with CSV_FILE.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -185,6 +202,14 @@ def csv_yaz(defter):
 
             def k(x):
                 return f"{x:.0f}" if isinstance(x, (int, float)) else ""
+
+            def y(x):
+                return f"{x:+.1f}" if isinstance(x, (int, float)) else ""
+            of, kf = oran_farki(r), kar_farki(r)
+            if of is not None:
+                farklar.append(of)
+            if kf is not None:
+                toplam_kar_farki += kf
             w.writerow([
                 parse_iso(r["baslangic"]).astimezone(TR).strftime("%d.%m.%Y %H:%M"),
                 r["lig"], r["mac"], r["tercih"], r["bant"],
@@ -192,6 +217,9 @@ def csv_yaz(defter):
                 k(r.get("bahis")) if r.get("oynandi", True) else "Oynanmadı",
                 r.get("skor", ""), r["sonuc"],
                 k(r.get("kar_benim")), k(r.get("kar_pinnacle")),
+                y(of), k(kf) if kf is not None else "",
+                y(sum(farklar) / len(farklar)) if of is not None else "",
+                k(toplam_kar_farki) if kf is not None else "",
             ])
 
 
@@ -203,12 +231,13 @@ def ozet(defter):
     kar_p = sum(r["kar_pinnacle"] for r in sonuclanan)
     benim = [r for r in sonuclanan if isinstance(r.get("kar_benim"), (int, float))]
     kar_b = sum(r["kar_benim"] for r in benim)
-    yatirilan_b = sum(r["bahis"] for r in benim)
+    kar_bp = sum(r["kar_pinnacle"] for r in benim)  # aynı bahisler, Pinnacle oranıyla
+    farklar = [oran_farki(r) for r in benim if oran_farki(r) is not None]
     return {
-        "n": n, "kaz": kaz,
-        "kar_p": kar_p, "roi_p": (kar_p / (n * BAHIS_TL) * 100) if n else 0,
-        "nb": len(benim), "kar_b": kar_b,
-        "roi_b": (kar_b / yatirilan_b * 100) if yatirilan_b else 0,
+        "n": n, "kaz": kaz, "kar_p": kar_p,
+        "nb": len(benim), "kaz_b": sum(1 for r in benim if r["sonuc"] == "Kazandı"),
+        "kar_b": kar_b, "kar_bp": kar_bp,
+        "ort_oran_farki": sum(farklar) / len(farklar) if farklar else 0,
     }
 
 
@@ -394,7 +423,9 @@ def telegram_yanitlarini_isle(durum, defter):
         event_id = durum["mesajlar"].get(str(hedef)) if hedef else None
 
         if not event_id:
-            if oranlari_ayikla(metin):
+            # Sadece oran gibi görünen kısa mesajlarda uyar (ör. "2.44" ya da "2.44 1.58"),
+            # içinde sayı geçen normal notlara karışma.
+            if re.fullmatch(r"\s*\d+[.,]\d+(\s+\d+[.,]\d+)*\s*", metin) and oranlari_ayikla(metin):
                 telegram_gonder("ℹ️ Oranı kaydedebilmem için ilgili <b>seçim mesajına yanıt</b> "
                                 "(mesajı basılı tut → Yanıtla) olarak yazman gerekiyor.", msj["message_id"])
             continue
@@ -492,16 +523,22 @@ def sonuc_mesaji_gonder(durum, defter, satirlar):
         msj.append(f"{isaret} {html.escape(r['tercih'])} — {r['sonuc']}")
         if isinstance(r.get("kar_benim"), (int, float)):
             msj.append(f"   Senin oranın {r['benim_oran']:.2f}: <b>{tl(r['kar_benim'])}</b>")
+            msj.append(f"   Pinnacle {r['pinnacle_secim']:.2f} ile: {tl(r['kar_pinnacle'])}")
+            msj.append(f"   Fark: oran {oran_farki(r):+.1f}% • kâr {tl(kar_farki(r))}")
         elif r.get("oynandi") is False:
             msj.append("   (Bahis alınmadı)")
         else:
             msj.append("   (Oranını yazmadın — bu mesaja yanıt olarak yazarsan eklenir)")
-        msj.append(f"   Pinnacle {r['pinnacle_secim']:.2f} ile: {tl(r['kar_pinnacle'])}")
+        if not isinstance(r.get("kar_benim"), (int, float)):
+            msj.append(f"   Pinnacle {r['pinnacle_secim']:.2f} ile: {tl(r['kar_pinnacle'])}")
     o = ozet(defter)
-    msj += ["", f"📊 <b>Toplam</b> ({o['n']} bahis, {o['kaz']} kazanç)",
-            f"   Pinnacle oranlarıyla: {tl(o['kar_p'])} (ROI {o['roi_p']:+.1f}%)"]
+    msj += ["", f"📊 <b>Strateji geneli</b> ({o['n']} seçim, {o['kaz']} kazanç, Pinnacle oranıyla)",
+            f"   {tl(o['kar_p'])}"]
     if o["nb"]:
-        msj.append(f"   Senin oranlarınla ({o['nb']} bahis): {tl(o['kar_b'])} (ROI {o['roi_b']:+.1f}%)")
+        msj += ["", f"💰 <b>Senin bahislerin</b> ({o['nb']} bahis, {o['kaz_b']} kazanç)",
+                f"   Senin oranlarınla: {tl(o['kar_b'])}",
+                f"   Aynı bahisler Pinnacle ile: {tl(o['kar_bp'])}",
+                f"   Birikmiş kâr farkı: {tl(o['kar_b'] - o['kar_bp'])}"]
     eski_mesaj = next((m for m, e in durum["mesajlar"].items() if e == r0["event_id"]), None)
     try:
         mesaj_id = telegram_gonder("\n".join(msj), int(eski_mesaj) if eski_mesaj else None)
