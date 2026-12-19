@@ -1,33 +1,38 @@
 #!/usr/bin/env python3
 """
-burhJ'nin Seçimleri -> Telegram bildirim botu (iki aşamalı)
+burhJ'nin Seçimleri -> Telegram bildirim botu (iki aşamalı + bahis defteri)
 
 AŞAMA 1 — Ön kontrol (maça ~ON_KONTROL_SAAT saat kala):
-  Maçın Pinnacle oranını çeker, 13 kuralla karşılaştırır. Eşleşirse
-  "yeni seçim" mesajı atar ve o anki oranı kaydeder. Backtest verisi
-  (football-data PSH/PSA, P>2.5) kapanıştan 1-2 gün önceki oranlar olduğu
-  için kontrol bu zamana denk getirildi.
+  Maçın Pinnacle oranını 13 kuralla karşılaştırır; eşleşirse "yeni seçim"
+  mesajı atar ve o anki oranı kaydeder. (Backtest verisi football-data
+  PSH/PSA, P>2.5 = kapanıştan 1-2 gün önceki oranlar.)
 
 AŞAMA 2 — Hatırlatma (maça ~PENCERE_DK dakika kala):
-  Seçilen maçların güncel oranını tekrar çeker ve
-  "seçim anı oranı -> şimdiki oran" karşılaştırmasıyla hatırlatma atar.
+  Güncel oranı tekrar çeker, "seçim anı -> şimdi" karşılaştırmasıyla hatırlatır.
 
-Kredi: /events ucu ücretsizdir. Her maçın oranı ön kontrolde bir kez çekilir
-(1 kredi, Süper Lig'de 2). Sadece seçilen maçlar için hatırlatmada bir kez daha.
+BAHİS DEFTERİ (state/bahisler.csv):
+  - Her seçim tabloya bir satır olarak eklenir.
+  - Seçim mesajına Telegram'da YANIT olarak kendi aldığın oranı yazarsan
+    (ör. "2.44", iki tercih varsa "2.44 1.58", oynamadıysan "x") kaydedilir.
+  - Maç bitince sonuç The Odds API /scores ucundan çekilir, kâr/zarar
+    hem senin oranınla hem Pinnacle oranıyla hesaplanır ve Telegram'a özet atılır.
 
 Ortam değişkenleri:
   ODDS_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID  (zorunlu)
-  ON_KONTROL_SAAT  (ops.) Ön kontrol kaç saat kala, varsayılan 36
-  PENCERE_DK       (ops.) Hatırlatma kaç dakika kala, varsayılan 75
-  BOOKMAKER        (ops.) Oran kaynağı, varsayılan pinnacle
+  ON_KONTROL_SAAT  (ops.) varsayılan 36
+  PENCERE_DK       (ops.) varsayılan 75
+  BAHIS_TL         (ops.) bahis başı tutar, varsayılan 100
+  BOOKMAKER        (ops.) varsayılan pinnacle
 
 Kullanım:
   python bot.py          # normal çalışma
   python bot.py --test   # sadece Telegram'a deneme mesajı atar
 """
+import csv
 import html
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -37,14 +42,19 @@ import requests
 
 ODDS_API = "https://api.the-odds-api.com/v4"
 TR = ZoneInfo("Europe/Istanbul")
-STATE_FILE = Path(__file__).parent / "state" / "durum.json"
+KLASOR = Path(__file__).parent / "state"
+STATE_FILE = KLASOR / "durum.json"
+DEFTER_FILE = KLASOR / "defter.json"     # kalıcı kayıt (asla silinmez)
+CSV_FILE = KLASOR / "bahisler.csv"       # GitHub'da tablo olarak görünür
 ON_KONTROL_SAAT = float(os.getenv("ON_KONTROL_SAAT", "36"))
 PENCERE_DK = int(os.getenv("PENCERE_DK", "75"))
+BAHIS_TL = float(os.getenv("BAHIS_TL", "100"))
 BOOKMAKER = os.getenv("BOOKMAKER", "pinnacle")
-SAKLAMA_GUN = 4  # kontrol kayıtları kaç gün tutulsun
-CANLILIK_GUN = 30  # bu kadar günde bir "hâlâ buradayım" commit'i (GitHub 60 gün kuralı)
+SAKLAMA_GUN = 4      # kontrol kayıtları kaç gün tutulsun
+CANLILIK_GUN = 30    # GitHub 60 gün kuralına karşı ayda bir commit
+SONUC_BEKLE_SAAT = 2.5   # maç başladıktan kaç saat sonra sonuca bakılsın
+SONUC_TEKRAR_SAAT = 3    # sonuç yoksa kaç saatte bir tekrar denensin
 
-# Sitedeki lig adı -> The Odds API sport key
 LIGLER = {
     "2. Bundesliga": "soccer_germany_bundesliga2",
     "Championship": "soccer_efl_champ",
@@ -54,7 +64,6 @@ LIGLER = {
 }
 
 # Sitedeki "Aktif Kurallar (13)" — (lig, market, bant alt, bant üst)
-# Market kodları: MS1 = MS 1 (Ev), MS2 = MS 2 (Dep), U25 = 2.5 Üst
 KURALLAR = [
     ("2. Bundesliga", "MS2", 2.45, 2.55),
     ("2. Bundesliga", "MS1", 3.15, 3.25),
@@ -72,6 +81,11 @@ KURALLAR = [
 ]
 
 MARKET_AD = {"MS1": "MS 1 (Ev)", "MS2": "MS 2 (Dep)", "U25": "2.5 Üst"}
+CSV_SUTUNLAR = [
+    "Tarih (TSİ)", "Lig", "Maç", "Tercih", "Kural Bandı",
+    "Pinnacle (Seçim)", "Pinnacle (1 Saat Kala)", "Benim Oranım", "Bahis (TL)",
+    "Skor", "Sonuç", "Kâr (Benim Oran, TL)", "Kâr (Pinnacle, TL)",
+]
 
 
 # ---------------------------------------------------------------- yardımcılar
@@ -109,28 +123,93 @@ def kalan_sure_metni(baslangic, simdi):
     return f"{saat} sa {dk} dk sonra"
 
 
-# ---------------------------------------------------------------- durum
+def tercih_metni(market, ev, dep):
+    if market == "MS1":
+        return f"MS 1 • {ev}"
+    if market == "MS2":
+        return f"MS 2 • {dep}"
+    return "2.5 Üst"
 
-def durum_yukle():
+
+def tl(x):
+    return f"{x:+.0f} TL"
+
+
+# ---------------------------------------------------------------- dosyalar
+
+def json_oku(yol, varsayilan):
     try:
-        d = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        return json.loads(yol.read_text(encoding="utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
-        d = {}
+        return varsayilan
+
+
+def json_yaz(yol, veri):
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_text(json.dumps(veri, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                   encoding="utf-8")
+
+
+def durum_yukle(defter):
+    d = json_oku(STATE_FILE, {})
     d.setdefault("kontrol", {})    # event_id -> ön kontrol zamanı
-    d.setdefault("secimler", {})   # event_id -> seçim bilgisi
-    d.pop("bildirim", None)        # eski sürümden kalan alan
+    d.setdefault("secimler", {})   # event_id -> seçim bilgisi (hatırlatma için)
+    d.setdefault("mesajlar", {})   # telegram message_id -> event_id
+    d.setdefault("tg_offset", 0)
+    d.pop("bildirim", None)
     simdi = datetime.now(timezone.utc)
     sinir = simdi - timedelta(days=SAKLAMA_GUN)
     d["kontrol"] = {i: t for i, t in d["kontrol"].items() if parse_iso(t) > sinir}
+
+    def bitmedi(eid):  # sonucu bekleyen (veya henüz deftere aktarılmamış) seçimi tut
+        satirlar = [v for k, v in defter.items() if k.startswith(eid + ":")]
+        return not satirlar or any(v["sonuc"] == "Bekliyor" for v in satirlar)
+
     d["secimler"] = {i: s for i, s in d["secimler"].items()
-                     if parse_iso(s["baslangic"]) > simdi - timedelta(days=1)}
+                     if parse_iso(s["baslangic"]) > simdi - timedelta(days=1) or
+                     (bitmedi(i) and parse_iso(s["baslangic"]) > sinir)}
+    taze = {r["event_id"] for r in defter.values() if parse_iso(r["baslangic"]) > sinir}
+    d["mesajlar"] = {m: e for m, e in d["mesajlar"].items() if e in d["secimler"] or e in taze}
     return d
 
 
-def durum_kaydet(d):
-    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATE_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                          encoding="utf-8")
+def csv_yaz(defter):
+    satirlar = sorted(defter.values(), key=lambda r: (r["baslangic"], r["mac"], r["market"]))
+    KLASOR.mkdir(parents=True, exist_ok=True)
+    with CSV_FILE.open("w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(CSV_SUTUNLAR)
+        for r in satirlar:
+            def o(x):
+                return f"{x:.2f}" if isinstance(x, (int, float)) else ""
+
+            def k(x):
+                return f"{x:.0f}" if isinstance(x, (int, float)) else ""
+            w.writerow([
+                parse_iso(r["baslangic"]).astimezone(TR).strftime("%d.%m.%Y %H:%M"),
+                r["lig"], r["mac"], r["tercih"], r["bant"],
+                o(r["pinnacle_secim"]), o(r.get("pinnacle_son")), o(r.get("benim_oran")),
+                k(r.get("bahis")) if r.get("oynandi", True) else "Oynanmadı",
+                r.get("skor", ""), r["sonuc"],
+                k(r.get("kar_benim")), k(r.get("kar_pinnacle")),
+            ])
+
+
+def ozet(defter):
+    """Sonuçlanmış bahislerin toplamı."""
+    sonuclanan = [r for r in defter.values() if r["sonuc"] in ("Kazandı", "Kaybetti")]
+    n = len(sonuclanan)
+    kaz = sum(1 for r in sonuclanan if r["sonuc"] == "Kazandı")
+    kar_p = sum(r["kar_pinnacle"] for r in sonuclanan)
+    benim = [r for r in sonuclanan if isinstance(r.get("kar_benim"), (int, float))]
+    kar_b = sum(r["kar_benim"] for r in benim)
+    yatirilan_b = sum(r["bahis"] for r in benim)
+    return {
+        "n": n, "kaz": kaz,
+        "kar_p": kar_p, "roi_p": (kar_p / (n * BAHIS_TL) * 100) if n else 0,
+        "nb": len(benim), "kar_b": kar_b,
+        "roi_b": (kar_b / yatirilan_b * 100) if yatirilan_b else 0,
+    }
 
 
 # ---------------------------------------------------------------- The Odds API
@@ -148,7 +227,6 @@ def odds_get(yol, **params):
 
 
 def lig_anahtarlarini_dogrula():
-    """/sports ucu kota harcamaz; yanlış yazılmış bir sport key varsa uyarır."""
     try:
         sporlar = odds_get("/sports", all="true") or []
     except requests.RequestException as e:
@@ -176,17 +254,13 @@ def mac_oranlari(lig, sport, event_id):
     marketler = ["h2h"]
     if any(k[0] == lig and k[1] == "U25" for k in KURALLAR):
         marketler.append("totals")
-
     veri = odds_get(
         f"/sports/{sport}/events/{event_id}/odds",
-        bookmakers=BOOKMAKER,
-        markets=",".join(marketler),
-        oddsFormat="decimal",
-        dateFormat="iso",
+        bookmakers=BOOKMAKER, markets=",".join(marketler),
+        oddsFormat="decimal", dateFormat="iso",
     )
     if not veri:
         return {}
-
     oranlar = {}
     for bm in veri.get("bookmakers", []):
         if bm.get("key") != BOOKMAKER:
@@ -214,23 +288,26 @@ def eslesen_kurallar(lig, oranlar):
 
 # ---------------------------------------------------------------- Telegram
 
-def telegram_gonder(metin):
-    r = requests.post(
-        f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-        json={"chat_id": TG_CHAT, "text": metin, "parse_mode": "HTML",
-              "disable_web_page_preview": True},
-        timeout=30,
-    )
+def telegram_gonder(metin, yanit_id=None):
+    """Mesajı gönderir, message_id döndürür."""
+    govde = {"chat_id": TG_CHAT, "text": metin, "parse_mode": "HTML",
+             "disable_web_page_preview": True}
+    if yanit_id:
+        govde["reply_to_message_id"] = yanit_id
+        govde["allow_sending_without_reply"] = True
+    r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", json=govde, timeout=30)
     if not r.ok:
         raise RuntimeError(f"Telegram hatası {r.status_code}: {r.text}")
+    return r.json().get("result", {}).get("message_id")
 
 
-def tercih_metni(market, ev, dep):
-    if market == "MS1":
-        return f"MS 1 • {ev}"
-    if market == "MS2":
-        return f"MS 2 • {dep}"
-    return "2.5 Üst"
+def telegram_guncellemeler(offset):
+    r = requests.get(f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates",
+                     params={"offset": offset, "timeout": 0,
+                             "allowed_updates": json.dumps(["message"])},
+                     timeout=30)
+    r.raise_for_status()
+    return r.json().get("result", [])
 
 
 def mac_basligi(secim, simdi):
@@ -251,7 +328,10 @@ def secim_mesaji(secim, simdi):
     for e in secim["eslesmeler"]:
         satirlar.append(f"🎯 {tercih_metni(e['market'], ev, dep)} — <b>{e['oran']:.2f}</b>")
         satirlar.append(f"   ⭐ {lig} • {MARKET_AD[e['market']]} • {e['alt']:.2f}-{e['ust']:.2f}")
-    satirlar += ["", f"🔔 Maça ~1 saat kala güncel oranla tekrar hatırlatacağım."]
+    ornek = " ".join(["2.44", "1.58"][:len(secim["eslesmeler"])])
+    satirlar += ["", "🔔 Maça ~1 saat kala güncel oranla tekrar hatırlatacağım.",
+                 f"✍️ Bahis aldıysan bu mesaja <b>yanıt</b> olarak oranını yaz (ör. <code>{ornek}</code>), "
+                 "almadıysan <code>x</code>."]
     return "\n".join(satirlar)
 
 
@@ -274,10 +354,166 @@ def hatirlatma_mesaji(secim, guncel, simdi):
     return "\n".join(satirlar)
 
 
+# ---------------------------------------------------------------- defter
+
+def defter_ekle(defter, event_id, secim):
+    for e in secim["eslesmeler"]:
+        anahtar = f"{event_id}:{e['market']}"
+        defter.setdefault(anahtar, {
+            "event_id": event_id, "market": e["market"],
+            "lig": secim["lig"], "sport": secim["sport"],
+            "mac": f"{secim['ev']} - {secim['dep']}",
+            "ev": secim["ev"], "dep": secim["dep"],
+            "baslangic": secim["baslangic"],
+            "tercih": tercih_metni(e["market"], secim["ev"], secim["dep"]),
+            "bant": f"{e['alt']:.2f}-{e['ust']:.2f}",
+            "pinnacle_secim": e["oran"],
+            "bahis": BAHIS_TL, "sonuc": "Bekliyor",
+        })
+
+
+def oranlari_ayikla(metin):
+    return [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", metin)
+            if 1.0 < float(x.replace(",", ".")) < 100]
+
+
+def telegram_yanitlarini_isle(durum, defter):
+    """Seçim mesajlarına verilen yanıtlardan kullanıcının aldığı oranı kaydeder."""
+    try:
+        guncellemeler = telegram_guncellemeler(durum["tg_offset"])
+    except requests.RequestException as e:
+        log("Telegram güncellemeleri alınamadı:", e)
+        return
+    for g in guncellemeler:
+        durum["tg_offset"] = g["update_id"] + 1
+        msj = g.get("message") or {}
+        if str(msj.get("chat", {}).get("id")) != str(TG_CHAT):
+            continue
+        metin = (msj.get("text") or "").strip()
+        hedef = msj.get("reply_to_message", {}).get("message_id")
+        event_id = durum["mesajlar"].get(str(hedef)) if hedef else None
+
+        if not event_id:
+            if oranlari_ayikla(metin):
+                telegram_gonder("ℹ️ Oranı kaydedebilmem için ilgili <b>seçim mesajına yanıt</b> "
+                                "(mesajı basılı tut → Yanıtla) olarak yazman gerekiyor.", msj["message_id"])
+            continue
+
+        satirlar = sorted([k for k in defter if k.startswith(event_id + ":")],
+                          key=lambda k: ["MS1", "MS2", "U25"].index(defter[k]["market"]))
+        if not satirlar:
+            continue
+        if metin.lower() in ("x", "-", "yok", "oynamadım", "oynamadim", "almadım", "almadim"):
+            for k in satirlar:
+                defter[k]["oynandi"] = False
+                defter[k].pop("benim_oran", None)
+            telegram_gonder("👍 Kaydedildi: bu maça bahis alınmadı.", msj["message_id"])
+            continue
+
+        oranlar = oranlari_ayikla(metin)
+        if not oranlar:
+            telegram_gonder("❓ Oran okunamadı. Örnek: <code>2.44</code> "
+                            "(oynamadıysan <code>x</code>)", msj["message_id"])
+            continue
+        if len(oranlar) == 1 and len(satirlar) > 1:
+            telegram_gonder(f"❓ Bu seçimde {len(satirlar)} tercih var. Oranları sırayla, "
+                            f"boşlukla ayırarak yaz (ör. <code>2.44 1.58</code>).", msj["message_id"])
+            continue
+        kayit = []
+        for k, oran in zip(satirlar, oranlar):
+            defter[k]["benim_oran"] = oran
+            defter[k]["oynandi"] = True
+            if defter[k]["sonuc"] in ("Kazandı", "Kaybetti"):
+                kar_hesapla(defter[k])
+            kayit.append(f"{html.escape(defter[k]['tercih'])} @ <b>{oran:.2f}</b> "
+                         f"(Pinnacle {defter[k]['pinnacle_secim']:.2f})")
+        telegram_gonder("✅ Kaydedildi:\n" + "\n".join(kayit), msj["message_id"])
+        log(f"  Kullanıcı oranı kaydedildi: {event_id} -> {oranlar}")
+
+
+def kazandi_mi(market, ev_gol, dep_gol):
+    if market == "MS1":
+        return ev_gol > dep_gol
+    if market == "MS2":
+        return dep_gol > ev_gol
+    return ev_gol + dep_gol >= 3   # 2.5 Üst
+
+
+def kar_hesapla(r):
+    kazandi = r["sonuc"] == "Kazandı"
+    r["kar_pinnacle"] = BAHIS_TL * (r["pinnacle_secim"] - 1) if kazandi else -BAHIS_TL
+    if r.get("oynandi", True) and isinstance(r.get("benim_oran"), (int, float)):
+        r["kar_benim"] = r["bahis"] * (r["benim_oran"] - 1) if kazandi else -r["bahis"]
+    else:
+        r.pop("kar_benim", None)
+
+
+def sonuclari_guncelle(durum, defter, simdi):
+    """Bitmiş maçların skorunu çeker; lig başına tek /scores çağrısı (2 kredi)."""
+    bekleyen = [r for r in defter.values() if r["sonuc"] == "Bekliyor"
+                and simdi - parse_iso(r["baslangic"]) > timedelta(hours=SONUC_BEKLE_SAAT)
+                and (not r.get("son_deneme") or simdi - parse_iso(r["son_deneme"]) >
+                     timedelta(hours=SONUC_TEKRAR_SAAT))]
+    if not bekleyen:
+        return
+    for sport in sorted({r["sport"] for r in bekleyen}):
+        try:
+            skorlar = odds_get(f"/sports/{sport}/scores", daysFrom=3, dateFormat="iso") or []
+        except requests.RequestException as e:
+            log(f"  Skorlar alınamadı ({sport}):", e)
+            continue
+        skor_map = {s["id"]: s for s in skorlar}
+        bitenler = {}
+        for r in [r for r in bekleyen if r["sport"] == sport]:
+            r["son_deneme"] = iso_z(simdi)
+            s = skor_map.get(r["event_id"])
+            if not s or not s.get("completed") or not s.get("scores"):
+                if simdi - parse_iso(r["baslangic"]) > timedelta(days=3):
+                    r["sonuc"] = "Bulunamadı"
+                continue
+            goller = {x["name"]: int(x["score"]) for x in s["scores"]}
+            ev_gol, dep_gol = goller.get(r["ev"]), goller.get(r["dep"])
+            if ev_gol is None or dep_gol is None:
+                continue
+            r["skor"] = f"{ev_gol}-{dep_gol}"
+            r["sonuc"] = "Kazandı" if kazandi_mi(r["market"], ev_gol, dep_gol) else "Kaybetti"
+            kar_hesapla(r)
+            bitenler.setdefault(r["event_id"], []).append(r)
+
+        for event_id, satirlar in bitenler.items():
+            sonuc_mesaji_gonder(durum, defter, satirlar)
+
+
+def sonuc_mesaji_gonder(durum, defter, satirlar):
+    r0 = satirlar[0]
+    msj = [f"🏁 <b>Maç bitti:</b> {html.escape(r0['ev'])} <b>{r0['skor']}</b> {html.escape(r0['dep'])}", ""]
+    for r in satirlar:
+        isaret = "✅" if r["sonuc"] == "Kazandı" else "❌"
+        msj.append(f"{isaret} {html.escape(r['tercih'])} — {r['sonuc']}")
+        if isinstance(r.get("kar_benim"), (int, float)):
+            msj.append(f"   Senin oranın {r['benim_oran']:.2f}: <b>{tl(r['kar_benim'])}</b>")
+        elif r.get("oynandi") is False:
+            msj.append("   (Bahis alınmadı)")
+        else:
+            msj.append("   (Oranını yazmadın — bu mesaja yanıt olarak yazarsan eklenir)")
+        msj.append(f"   Pinnacle {r['pinnacle_secim']:.2f} ile: {tl(r['kar_pinnacle'])}")
+    o = ozet(defter)
+    msj += ["", f"📊 <b>Toplam</b> ({o['n']} bahis, {o['kaz']} kazanç)",
+            f"   Pinnacle oranlarıyla: {tl(o['kar_p'])} (ROI {o['roi_p']:+.1f}%)"]
+    if o["nb"]:
+        msj.append(f"   Senin oranlarınla ({o['nb']} bahis): {tl(o['kar_b'])} (ROI {o['roi_b']:+.1f}%)")
+    eski_mesaj = next((m for m, e in durum["mesajlar"].items() if e == r0["event_id"]), None)
+    try:
+        mesaj_id = telegram_gonder("\n".join(msj), int(eski_mesaj) if eski_mesaj else None)
+        if mesaj_id:  # sonuç mesajına verilen yanıt da oran olarak kabul edilir
+            durum["mesajlar"][str(mesaj_id)] = r0["event_id"]
+    except Exception as e:
+        log("  Sonuç mesajı gönderilemedi:", e)
+
+
 # ---------------------------------------------------------------- aşamalar
 
-def asama1_on_kontrol(durum, simdi):
-    """Önümüzdeki ON_KONTROL_SAAT saatteki, henüz bakılmamış maçları kontrol eder."""
+def asama1_on_kontrol(durum, defter, simdi):
     hata = False
     bitis = simdi + timedelta(hours=ON_KONTROL_SAAT)
     for lig, sport in LIGLER.items():
@@ -313,21 +549,24 @@ def asama1_on_kontrol(durum, simdi):
                     "hatirlatildi": False,
                 }
                 try:
-                    telegram_gonder(secim_mesaji(secim, simdi))
-                except Exception as e:  # gönderilemezse sonraki turda yeniden dener
+                    mesaj_id = telegram_gonder(secim_mesaji(secim, simdi))
+                except Exception as e:
                     log(f"  {ad}: Telegram'a gönderilemedi:", e)
                     hata = True
                     continue
                 durum["secimler"][mac["id"]] = secim
+                if mesaj_id:
+                    durum["mesajlar"][str(mesaj_id)] = mac["id"]
+                defter_ekle(defter, mac["id"], secim)
                 log(f"  {ad}: ⭐ seçim bildirimi gönderildi.")
 
             durum["kontrol"][mac["id"]] = iso_z(simdi)
-            durum_kaydet(durum)
+            json_yaz(STATE_FILE, durum)
+            json_yaz(DEFTER_FILE, defter)
     return hata
 
 
-def asama2_hatirlatma(durum, simdi):
-    """Seçilmiş ve başlamasına PENCERE_DK'dan az kalmış maçlara hatırlatma atar."""
+def asama2_hatirlatma(durum, defter, simdi):
     hata = False
     for event_id, secim in durum["secimler"].items():
         baslangic = parse_iso(secim["baslangic"])
@@ -336,43 +575,65 @@ def asama2_hatirlatma(durum, simdi):
             continue
         if baslangic - simdi > timedelta(minutes=PENCERE_DK):
             continue
-
         try:
             guncel = mac_oranlari(secim["lig"], secim["sport"], event_id)
         except requests.RequestException as e:
             log(f"  {ad}: güncel oran alınamadı:", e)
             guncel = {}
-
         try:
-            telegram_gonder(hatirlatma_mesaji(secim, guncel, simdi))
+            mesaj_id = telegram_gonder(hatirlatma_mesaji(secim, guncel, simdi))
         except Exception as e:
             log(f"  {ad}: hatırlatma gönderilemedi:", e)
             hata = True
             continue
+        if mesaj_id:  # hatırlatma mesajına verilen yanıt da oran olarak kabul edilir
+            durum["mesajlar"][str(mesaj_id)] = event_id
         secim["hatirlatildi"] = True
         secim["hatirlatma_oranlari"] = guncel
-        durum_kaydet(durum)
+        for e in secim["eslesmeler"]:
+            satir = defter.get(f"{event_id}:{e['market']}")
+            if satir and e["market"] in guncel:
+                satir["pinnacle_son"] = guncel[e["market"]]
+        json_yaz(STATE_FILE, durum)
+        json_yaz(DEFTER_FILE, defter)
         log(f"  {ad}: ⏰ hatırlatma gönderildi. Güncel: {guncel or 'yok'}")
     return hata
 
 
 def canlilik_kaydi(durum, simdi):
-    """GitHub 60 gün hareketsiz public depolarda zamanlanmış görevleri kapatır.
-    Ayda bir durum dosyasına tarih yazarak commit oluşmasını sağlar."""
     son = durum.get("son_canlilik")
     if not son or simdi - parse_iso(son) > timedelta(days=CANLILIK_GUN):
         durum["son_canlilik"] = iso_z(simdi)
         log("Canlılık kaydı güncellendi (60 gün sınırına karşı).")
 
 
+def eski_secimleri_deftere_aktar(durum, defter):
+    """Defterden önceki sürümde yapılmış seçimleri deftere ekler (bir kerelik)."""
+    for event_id, secim in durum["secimler"].items():
+        if not any(k.startswith(event_id + ":") for k in defter):
+            defter_ekle(defter, event_id, secim)
+            for e in secim["eslesmeler"]:
+                son = (secim.get("hatirlatma_oranlari") or {}).get(e["market"])
+                if son:
+                    defter[f"{event_id}:{e['market']}"]["pinnacle_son"] = son
+
+
 def main():
     simdi = datetime.now(timezone.utc)
-    durum = durum_yukle()
+    defter = json_oku(DEFTER_FILE, {})
+    durum = durum_yukle(defter)
+    eski_secimleri_deftere_aktar(durum, defter)
     canlilik_kaydi(durum, simdi)
     lig_anahtarlarini_dogrula()
-    hata1 = asama1_on_kontrol(durum, simdi)
-    hata2 = asama2_hatirlatma(durum, simdi)
-    durum_kaydet(durum)
+
+    telegram_yanitlarini_isle(durum, defter)
+    hata1 = asama1_on_kontrol(durum, defter, simdi)
+    hata2 = asama2_hatirlatma(durum, defter, simdi)
+    sonuclari_guncelle(durum, defter, simdi)
+
+    json_yaz(STATE_FILE, durum)
+    json_yaz(DEFTER_FILE, defter)
+    csv_yaz(defter)
     if hata1 or hata2:
         sys.exit(1)
 
