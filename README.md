@@ -72,6 +72,14 @@ Bot iki aşamalı çalışır:
    ⚠️ Bant dışına çıktı (2.25-2.35)
 ```
 
+## Bahis defteri (state/bahisler.csv)
+Her seçim otomatik olarak `state/bahisler.csv` tablosuna eklenir. GitHub'da dosyaya tıklayınca tablo olarak görünür, **Download raw file** ile Excel'e indirilebilir.
+
+- **Kendi oranını girmek:** Telegram'da seçim mesajına (veya hatırlatma / sonuç mesajına) **yanıt** olarak oranı yaz: `2.44`. İki tercih varsa sırayla: `2.44 1.58`. Oynamadıysan: `x`. Bot "✅ Kaydedildi" diye cevap verir (en geç 10 dk içinde).
+- **Sonuçlar:** Maç bittikten ~2.5 saat sonra skor çekilir, kâr/zarar hem senin oranınla hem Pinnacle oranıyla hesaplanır ve Telegram'a toplam ROI ile birlikte gönderilir.
+- Bahis tutarı varsayılan 100 TL (`BAHIS_TL` ile değiştirilebilir).
+- Sonuç sorgusu lig başına 2 kredi harcar; aynı ligdeki bitmiş maçlar tek sorguda toplanır.
+
 ## Kuralları değiştirmek
 `bot.py` içindeki `KURALLAR` listesini düzenle. Yeni bir lig eklersen `LIGLER` sözlüğüne de The Odds API anahtarını yaz
 (liste: `https://api.the-odds-api.com/v4/sports?apiKey=ANAHTAR` — bu çağrı da kredi harcamaz).
