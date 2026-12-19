@@ -45,6 +45,10 @@
     "f29d1de5158ec45a01d328bf59624bf1": "2026-12-17T22:33:32Z",
     "fe59758373b7846d56700630748200ca": "2026-12-18T07:17:00Z"
   },
+  "mesajlar": {
+    "11": "1f28fe807b802cbad109dce6cc6c4d7c",
+    "12": "d1f98c3fc3a70c5b287e38df88abfb23"
+  },
   "secimler": {
     "1f28fe807b802cbad109dce6cc6c4d7c": {
       "baslangic": "2026-12-19T12:00:00Z",
@@ -115,5 +119,6 @@
       "sport": "soccer_efl_champ"
     }
   },
-  "son_canlilik": "2026-12-17T22:33:32Z"
+  "son_canlilik": "2026-12-17T22:33:32Z",
+  "tg_offset": 0
 }
