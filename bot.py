@@ -317,9 +317,9 @@ def eslesen_kurallar(lig, oranlar):
 
 # ---------------------------------------------------------------- Telegram
 
-def telegram_gonder(metin, yanit_id=None):
+def telegram_gonder(metin, yanit_id=None, chat_id=None):
     """Mesajı gönderir, message_id döndürür."""
-    govde = {"chat_id": TG_CHAT, "text": metin, "parse_mode": "HTML",
+    govde = {"chat_id": chat_id or TG_CHAT, "text": metin, "parse_mode": "HTML",
              "disable_web_page_preview": True}
     if yanit_id:
         govde["reply_to_message_id"] = yanit_id
@@ -406,6 +406,97 @@ def oranlari_ayikla(metin):
             if 1.0 < float(x.replace(",", ".")) < 100]
 
 
+# ---------------------------------------------------------------- özet metni
+
+def ozet_blogu(o):
+    """Sonuç mesajlarında ve /ozet'te kullanılan ortak özet."""
+    satirlar = [f"📊 <b>Reel Beklenti</b> ({o['n']} seçim, {o['kaz']} kazanç)",
+                f"   <b>{tl(o['kar_p'])}</b>",
+                "   <i>Botun seçtiği bütün maçlara Pinnacle oranından 100'er TL oynansaydı "
+                "ne olurdu? Oynayıp oynamamandan bağımsız olarak kuralların kendisinin "
+                "kazandırıp kazandırmadığını gösterir.</i>"]
+    if o["nb"]:
+        fark = o["kar_b"] - o["kar_bp"]
+        satirlar += ["", f"💰 <b>Senin Kazancın</b> ({o['nb']} bahis, {o['kaz_b']} kazanç)",
+                     f"   <b>{tl(o['kar_b'])}</b>",
+                     "   <i>Sadece gerçekten oynadığın ve oranını yazdığın bahisler, "
+                     "senin aldığın oranlarla.</i>",
+                     f"   Aynı bahisler Pinnacle oranıyla: {tl(o['kar_bp'])}",
+                     ""]
+        if fark < 0:
+            satirlar.append(f"📉 <b>Oran farkından kaynaklı kaybın: {abs(fark):.0f} TL</b>")
+        elif fark > 0:
+            satirlar.append(f"📈 <b>Oran farkından kaynaklı ek kazancın: {fark:.0f} TL</b>")
+        else:
+            satirlar.append("⚖️ <b>Oran farkından kaynaklı kayıp yok: 0 TL</b>")
+        satirlar.append("   <i>Pinnacle yerine kendi sitenden oynamanın sana toplam maliyeti. "
+                        "Kaybettiğin bahislerde fark oluşmaz, sadece kazandıklarında oluşur.</i>")
+    else:
+        satirlar += ["", "💰 <b>Senin Kazancın</b>: henüz oranını girdiğin bahis yok."]
+    return satirlar
+
+
+# ---------------------------------------------------------------- komutlar
+
+def komut_yardim(defter):
+    return ("🤖 <b>Komutlar</b>\n"
+            "/ozet — Reel Beklenti, Senin Kazancın ve oran farkından kaynaklı kayıp\n"
+            "/son5 — sonuçlanan son 5 bahis\n"
+            "/kurallar — aktif 13 kural\n\n"
+            "✍️ Oran girmek için seçim, hatırlatma ya da sonuç mesajına <b>yanıt</b> olarak "
+            "oranı yaz (ör. <code>2.44</code>), oynamadıysan <code>x</code>.\n"
+            "⏱ Bot 10 dakikada bir çalıştığı için cevaplar birkaç dakika içinde gelir.")
+
+
+def komut_ozet(defter):
+    o = ozet(defter)
+    bekleyen = sum(1 for r in defter.values() if r["sonuc"] == "Bekliyor")
+    if not o["n"] and not bekleyen:
+        return "📊 Henüz kayıtlı seçim yok."
+    satirlar = ["🧾 <b>Özet</b>", ""] + ozet_blogu(o)
+    if bekleyen:
+        satirlar += ["", f"⏳ Sonucu beklenen: {bekleyen} seçim"]
+    return "\n".join(satirlar)
+
+
+def komut_son5(defter):
+    biten = sorted([r for r in defter.values() if r["sonuc"] in ("Kazandı", "Kaybetti")],
+                   key=lambda r: r["baslangic"], reverse=True)[:5]
+    if not biten:
+        return "📋 Henüz sonuçlanan bahis yok."
+    satirlar = ["📋 <b>Son 5 bahis</b>", ""]
+    for r in biten:
+        isaret = "✅" if r["sonuc"] == "Kazandı" else "❌"
+        tarih = parse_iso(r["baslangic"]).astimezone(TR).strftime("%d.%m")
+        satirlar.append(f"{isaret} {tarih} • {html.escape(r['mac'])} <b>{r.get('skor', '')}</b>")
+        if isinstance(r.get("kar_benim"), (int, float)):
+            satirlar.append(f"   {html.escape(r['tercih'])} @ {r['benim_oran']:.2f}: <b>{tl(r['kar_benim'])}</b> "
+                            f"(Pinnacle {r['pinnacle_secim']:.2f}: {tl(r['kar_pinnacle'])})")
+        else:
+            ek = "oynanmadı" if r.get("oynandi") is False else "oran girilmedi"
+            satirlar.append(f"   {html.escape(r['tercih'])} — Pinnacle {r['pinnacle_secim']:.2f}: "
+                            f"{tl(r['kar_pinnacle'])} ({ek})")
+    return "\n".join(satirlar)
+
+
+def komut_kurallar(defter):
+    satirlar = ["📐 <b>Aktif kurallar</b> (Pinnacle oranı, alt sınır dahil)", ""]
+    for lig in LIGLER:
+        kurallar = [k for k in KURALLAR if k[0] == lig]
+        if kurallar:
+            satirlar.append(f"🏆 <b>{html.escape(lig)}</b>")
+            for _, market, alt, ust in kurallar:
+                satirlar.append(f"   • {MARKET_AD[market]}: {alt:.2f}–{ust:.2f}")
+    satirlar += ["", f"Kontrol: maça ~{ON_KONTROL_SAAT:g} saat kala • Hatırlatma: ~1 saat kala"]
+    return "\n".join(satirlar)
+
+
+KOMUTLAR = {
+    "/start": komut_yardim, "/yardim": komut_yardim, "/help": komut_yardim,
+    "/ozet": komut_ozet, "/son5": komut_son5, "/kurallar": komut_kurallar,
+}
+
+
 def telegram_yanitlarini_isle(durum, defter):
     """Seçim mesajlarına verilen yanıtlardan kullanıcının aldığı oranı kaydeder."""
     try:
@@ -416,9 +507,28 @@ def telegram_yanitlarini_isle(durum, defter):
     for g in guncellemeler:
         durum["tg_offset"] = g["update_id"] + 1
         msj = g.get("message") or {}
-        if str(msj.get("chat", {}).get("id")) != str(TG_CHAT):
+        sohbet = msj.get("chat", {})
+        if (msj.get("text") or "").strip().split("@")[0].lower() == "/chatid":
+            # Grup kurulumu için: bu sohbetin id'sini söyler (her sohbette çalışır, sadece id verir)
+            try:
+                telegram_gonder(f"🆔 Bu sohbetin ID'si: <code>{sohbet.get('id')}</code>",
+                                msj["message_id"], chat_id=sohbet.get("id"))
+            except Exception as e:
+                log("  /chatid cevaplanamadı:", e)
+            continue
+        if str(sohbet.get("id")) != str(TG_CHAT):
             continue
         metin = (msj.get("text") or "").strip()
+        if metin.startswith("/"):
+            komut = metin.split()[0].split("@")[0].lower()  # gruplarda "/ozet@botadi" gelir
+            fonk = KOMUTLAR.get(komut)
+            try:
+                telegram_gonder(fonk(defter) if fonk else
+                                "❓ Bilinmeyen komut. Komut listesi için /yardim yaz.", msj["message_id"])
+                log(f"  Komut cevaplandı: {komut}")
+            except Exception as e:
+                log(f"  Komut cevaplanamadı ({komut}):", e)
+            continue
         hedef = msj.get("reply_to_message", {}).get("message_id")
         event_id = durum["mesajlar"].get(str(hedef)) if hedef else None
 
@@ -532,13 +642,7 @@ def sonuc_mesaji_gonder(durum, defter, satirlar):
         if not isinstance(r.get("kar_benim"), (int, float)):
             msj.append(f"   Pinnacle {r['pinnacle_secim']:.2f} ile: {tl(r['kar_pinnacle'])}")
     o = ozet(defter)
-    msj += ["", f"📊 <b>Strateji geneli</b> ({o['n']} seçim, {o['kaz']} kazanç, Pinnacle oranıyla)",
-            f"   {tl(o['kar_p'])}"]
-    if o["nb"]:
-        msj += ["", f"💰 <b>Senin bahislerin</b> ({o['nb']} bahis, {o['kaz_b']} kazanç)",
-                f"   Senin oranlarınla: {tl(o['kar_b'])}",
-                f"   Aynı bahisler Pinnacle ile: {tl(o['kar_bp'])}",
-                f"   Birikmiş kâr farkı: {tl(o['kar_b'] - o['kar_bp'])}"]
+    msj += [""] + ozet_blogu(o)
     eski_mesaj = next((m for m, e in durum["mesajlar"].items() if e == r0["event_id"]), None)
     try:
         mesaj_id = telegram_gonder("\n".join(msj), int(eski_mesaj) if eski_mesaj else None)
