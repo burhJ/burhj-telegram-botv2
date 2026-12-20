@@ -55,23 +55,6 @@
     "22": "ebc41bd1b9bad71c2a6bae1d6acea5f7"
   },
   "secimler": {
-    "1f28fe807b802cbad109dce6cc6c4d7c": {
-      "baslangic": "2026-12-19T12:00:00Z",
-      "dep": "Dynamo Dresden",
-      "eslesmeler": [
-        {
-          "alt": 2.45,
-          "market": "MS2",
-          "oran": 2.48,
-          "ust": 2.55
-        }
-      ],
-      "ev": "Karlsruher SC",
-      "hatirlatildi": false,
-      "lig": "2. Bundesliga",
-      "secim_zamani": "2026-12-18T01:43:35Z",
-      "sport": "soccer_germany_bundesliga2"
-    },
     "cfcbdc102bed265806a56fe1ccb83684": {
       "baslangic": "2026-12-19T15:00:00Z",
       "dep": "Lincoln City",
