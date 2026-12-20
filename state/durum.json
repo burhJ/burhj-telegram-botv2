@@ -54,42 +54,7 @@
     "21": "cfcbdc102bed265806a56fe1ccb83684",
     "22": "ebc41bd1b9bad71c2a6bae1d6acea5f7"
   },
-  "secimler": {
-    "cfcbdc102bed265806a56fe1ccb83684": {
-      "baslangic": "2026-12-19T15:00:00Z",
-      "dep": "Lincoln City",
-      "eslesmeler": [
-        {
-          "alt": 3.05,
-          "market": "MS2",
-          "oran": 3.14,
-          "ust": 3.15
-        }
-      ],
-      "ev": "Derby County",
-      "hatirlatildi": false,
-      "lig": "Championship",
-      "secim_zamani": "2026-12-18T07:17:00Z",
-      "sport": "soccer_efl_champ"
-    },
-    "ebc41bd1b9bad71c2a6bae1d6acea5f7": {
-      "baslangic": "2026-12-19T15:00:00Z",
-      "dep": "Wolverhampton Wanderers",
-      "eslesmeler": [
-        {
-          "alt": 2.15,
-          "market": "MS2",
-          "oran": 2.22,
-          "ust": 2.25
-        }
-      ],
-      "ev": "Norwich City",
-      "hatirlatildi": false,
-      "lig": "Championship",
-      "secim_zamani": "2026-12-18T07:17:00Z",
-      "sport": "soccer_efl_champ"
-    }
-  },
+  "secimler": {},
   "son_canlilik": "2026-12-17T22:33:32Z",
   "tg_offset": 4844605
 }
