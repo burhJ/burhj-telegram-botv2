@@ -18,6 +18,21 @@
     "sport": "soccer_germany_bundesliga2",
     "tercih": "MS 2 • Dynamo Dresden"
   },
+  "4ef09d78018f0bcc1c0d7365760e00a8:MS2": {
+    "bahis": 100.0,
+    "bant": "2.15-2.25",
+    "baslangic": "2026-12-26T12:30:00Z",
+    "dep": "Middlesbrough",
+    "ev": "Sheffield United",
+    "event_id": "4ef09d78018f0bcc1c0d7365760e00a8",
+    "lig": "Championship",
+    "mac": "Sheffield United - Middlesbrough",
+    "market": "MS2",
+    "pinnacle_secim": 2.19,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_efl_champ",
+    "tercih": "MS 2 • Middlesbrough"
+  },
   "cfcbdc102bed265806a56fe1ccb83684:MS2": {
     "bahis": 100.0,
     "bant": "3.05-3.15",

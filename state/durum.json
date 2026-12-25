@@ -1,10 +1,32 @@
 {
   "kontrol": {
+    "4ef09d78018f0bcc1c0d7365760e00a8": "2026-12-25T00:31:20Z",
     "4f1841a9aef77583f8479fb1c91b014b": "2026-12-21T08:50:43Z",
+    "a85c893b7b5227423127b9fdfaa08c8c": "2026-12-25T00:31:20Z",
     "a93e4f2c350026246c0a25c01fc0ee76": "2026-12-21T06:50:46Z"
   },
-  "mesajlar": {},
-  "secimler": {},
+  "mesajlar": {
+    "37": "4ef09d78018f0bcc1c0d7365760e00a8"
+  },
+  "secimler": {
+    "4ef09d78018f0bcc1c0d7365760e00a8": {
+      "baslangic": "2026-12-26T12:30:00Z",
+      "dep": "Middlesbrough",
+      "eslesmeler": [
+        {
+          "alt": 2.15,
+          "market": "MS2",
+          "oran": 2.19,
+          "ust": 2.25
+        }
+      ],
+      "ev": "Sheffield United",
+      "hatirlatildi": false,
+      "lig": "Championship",
+      "secim_zamani": "2026-12-25T00:31:20Z",
+      "sport": "soccer_efl_champ"
+    }
+  },
   "son_canlilik": "2026-12-17T22:33:32Z",
   "tg_offset": 4844606
 }
