@@ -18,6 +18,21 @@
     "sport": "soccer_germany_bundesliga2",
     "tercih": "MS 2 • Dynamo Dresden"
   },
+  "314e3c225a7fd237280c9630b2cec9f2:MS2": {
+    "bahis": 100.0,
+    "bant": "3.05-3.15",
+    "baslangic": "2026-12-26T15:00:00Z",
+    "dep": "Millwall",
+    "ev": "Cardiff City",
+    "event_id": "314e3c225a7fd237280c9630b2cec9f2",
+    "lig": "Championship",
+    "mac": "Cardiff City - Millwall",
+    "market": "MS2",
+    "pinnacle_secim": 3.11,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_efl_champ",
+    "tercih": "MS 2 • Millwall"
+  },
   "4ef09d78018f0bcc1c0d7365760e00a8:MS2": {
     "bahis": 100.0,
     "bant": "2.15-2.25",

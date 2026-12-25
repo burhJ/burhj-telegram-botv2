@@ -1,14 +1,42 @@
 {
   "kontrol": {
+    "1ce889191716c2463b6fc13c224fcdab": "2026-12-25T03:01:08Z",
+    "314e3c225a7fd237280c9630b2cec9f2": "2026-12-25T03:01:08Z",
+    "328eadc860cab9e8fb910ea92bc52281": "2026-12-25T03:01:08Z",
+    "3b30b37910c1a84cb509453cb81d898d": "2026-12-25T03:01:08Z",
     "4ef09d78018f0bcc1c0d7365760e00a8": "2026-12-25T00:31:20Z",
     "4f1841a9aef77583f8479fb1c91b014b": "2026-12-21T08:50:43Z",
+    "61bf45ee8c5c3d4adbe8352cdab1a3fc": "2026-12-25T03:01:08Z",
+    "79dcbbbd67ed17ef1ca23339107867dc": "2026-12-25T03:01:08Z",
+    "8e5dc78d8cc905482fadfab96edc31c3": "2026-12-25T03:01:08Z",
+    "9f478edaec4fc063be0265735992857e": "2026-12-25T03:01:08Z",
     "a85c893b7b5227423127b9fdfaa08c8c": "2026-12-25T00:31:20Z",
-    "a93e4f2c350026246c0a25c01fc0ee76": "2026-12-21T06:50:46Z"
+    "a93e4f2c350026246c0a25c01fc0ee76": "2026-12-21T06:50:46Z",
+    "b5e0cc7b85ce8076bc34ed6def01a063": "2026-12-25T03:01:08Z",
+    "d922f07d0e54f5fa9b184e49187b4d6d": "2026-12-25T03:01:08Z"
   },
   "mesajlar": {
-    "37": "4ef09d78018f0bcc1c0d7365760e00a8"
+    "37": "4ef09d78018f0bcc1c0d7365760e00a8",
+    "38": "314e3c225a7fd237280c9630b2cec9f2"
   },
   "secimler": {
+    "314e3c225a7fd237280c9630b2cec9f2": {
+      "baslangic": "2026-12-26T15:00:00Z",
+      "dep": "Millwall",
+      "eslesmeler": [
+        {
+          "alt": 3.05,
+          "market": "MS2",
+          "oran": 3.11,
+          "ust": 3.15
+        }
+      ],
+      "ev": "Cardiff City",
+      "hatirlatildi": false,
+      "lig": "Championship",
+      "secim_zamani": "2026-12-25T03:01:08Z",
+      "sport": "soccer_efl_champ"
+    },
     "4ef09d78018f0bcc1c0d7365760e00a8": {
       "baslangic": "2026-12-26T12:30:00Z",
       "dep": "Middlesbrough",
