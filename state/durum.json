@@ -16,7 +16,8 @@
   },
   "mesajlar": {
     "37": "4ef09d78018f0bcc1c0d7365760e00a8",
-    "38": "314e3c225a7fd237280c9630b2cec9f2"
+    "38": "314e3c225a7fd237280c9630b2cec9f2",
+    "43": "4ef09d78018f0bcc1c0d7365760e00a8"
   },
   "secimler": {
     "314e3c225a7fd237280c9630b2cec9f2": {
@@ -48,12 +49,16 @@
         }
       ],
       "ev": "Sheffield United",
-      "hatirlatildi": false,
+      "hatirlatildi": true,
+      "hatirlatma_oranlari": {
+        "MS1": 3.43,
+        "MS2": 2.18
+      },
       "lig": "Championship",
       "secim_zamani": "2026-12-25T00:31:20Z",
       "sport": "soccer_efl_champ"
     }
   },
   "son_canlilik": "2026-12-17T22:33:32Z",
-  "tg_offset": 4844606
+  "tg_offset": 4844608
 }
