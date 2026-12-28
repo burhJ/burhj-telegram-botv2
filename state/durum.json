@@ -1,21 +1,30 @@
 {
   "kontrol": {
+    "052cf565c951029b5c3a3fb75ba31b62": "2026-12-28T07:50:51Z",
     "054964c59ca26de663dc123ca3d6f0c5": "2026-12-26T03:30:57Z",
+    "1464e5b2d666925ef7cf20fdc9540e0e": "2026-12-28T07:50:51Z",
     "1ce889191716c2463b6fc13c224fcdab": "2026-12-25T03:01:08Z",
     "314e3c225a7fd237280c9630b2cec9f2": "2026-12-25T03:01:08Z",
     "328eadc860cab9e8fb910ea92bc52281": "2026-12-25T03:01:08Z",
+    "329f6584171248cf65e86ad42b7934fb": "2026-12-28T07:50:51Z",
     "3b30b37910c1a84cb509453cb81d898d": "2026-12-25T03:01:08Z",
+    "4ab02caf3f250a3f93f2bef187c94082": "2026-12-28T07:50:51Z",
+    "4e17fad141a9395cd652d186d98607ea": "2026-12-28T07:50:51Z",
     "4ef09d78018f0bcc1c0d7365760e00a8": "2026-12-25T00:31:20Z",
     "56324234c01b12331f7df6a9a8afcca7": "2026-12-28T06:50:47Z",
     "61bf45ee8c5c3d4adbe8352cdab1a3fc": "2026-12-25T03:01:08Z",
     "79dcbbbd67ed17ef1ca23339107867dc": "2026-12-25T03:01:08Z",
     "85f79b3f855635cf843b25a46139b0d8": "2026-12-27T06:01:11Z",
     "8e5dc78d8cc905482fadfab96edc31c3": "2026-12-25T03:01:08Z",
+    "99af2e7079e930122d2be1d425da4bb7": "2026-12-28T07:50:51Z",
     "9f478edaec4fc063be0265735992857e": "2026-12-25T03:01:08Z",
+    "9ff1eae910f9d622906b6d019f1a6569": "2026-12-28T07:50:51Z",
     "a85c893b7b5227423127b9fdfaa08c8c": "2026-12-25T00:31:20Z",
     "b5e0cc7b85ce8076bc34ed6def01a063": "2026-12-25T03:01:08Z",
     "c8d41176481689263151f32863984f04": "2026-12-27T06:50:45Z",
+    "d81204c5ccbb5c398f828485430bd212": "2026-12-28T07:50:51Z",
     "d922f07d0e54f5fa9b184e49187b4d6d": "2026-12-25T03:01:08Z",
+    "dd1720cb77d181b17fd0b9da9685f471": "2026-12-28T07:50:51Z",
     "e071b095b2c65b9f2657cef50f475b7b": "2026-12-28T06:01:09Z",
     "fdb2a62776da25e9c6cfea171b08cec0": "2026-12-27T08:50:46Z"
   },
@@ -25,9 +34,46 @@
     "43": "4ef09d78018f0bcc1c0d7365760e00a8",
     "44": "314e3c225a7fd237280c9630b2cec9f2",
     "45": "4ef09d78018f0bcc1c0d7365760e00a8",
-    "46": "314e3c225a7fd237280c9630b2cec9f2"
+    "46": "314e3c225a7fd237280c9630b2cec9f2",
+    "47": "052cf565c951029b5c3a3fb75ba31b62",
+    "48": "4e17fad141a9395cd652d186d98607ea"
   },
-  "secimler": {},
+  "secimler": {
+    "052cf565c951029b5c3a3fb75ba31b62": {
+      "baslangic": "2026-12-29T19:45:00Z",
+      "dep": "Sheffield United",
+      "eslesmeler": [
+        {
+          "alt": 2.15,
+          "market": "MS2",
+          "oran": 2.24,
+          "ust": 2.25
+        }
+      ],
+      "ev": "Derby County",
+      "hatirlatildi": false,
+      "lig": "Championship",
+      "secim_zamani": "2026-12-28T07:50:51Z",
+      "sport": "soccer_efl_champ"
+    },
+    "4e17fad141a9395cd652d186d98607ea": {
+      "baslangic": "2026-12-29T19:45:00Z",
+      "dep": "Queens Park Rangers",
+      "eslesmeler": [
+        {
+          "alt": 3.05,
+          "market": "MS2",
+          "oran": 3.07,
+          "ust": 3.15
+        }
+      ],
+      "ev": "Swansea City",
+      "hatirlatildi": false,
+      "lig": "Championship",
+      "secim_zamani": "2026-12-28T07:50:51Z",
+      "sport": "soccer_efl_champ"
+    }
+  },
   "son_canlilik": "2026-12-17T22:33:32Z",
   "tg_offset": 4844608
 }

@@ -1,4 +1,19 @@
 {
+  "052cf565c951029b5c3a3fb75ba31b62:MS2": {
+    "bahis": 100.0,
+    "bant": "2.15-2.25",
+    "baslangic": "2026-12-29T19:45:00Z",
+    "dep": "Sheffield United",
+    "ev": "Derby County",
+    "event_id": "052cf565c951029b5c3a3fb75ba31b62",
+    "lig": "Championship",
+    "mac": "Derby County - Sheffield United",
+    "market": "MS2",
+    "pinnacle_secim": 2.24,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_efl_champ",
+    "tercih": "MS 2 • Sheffield United"
+  },
   "1f28fe807b802cbad109dce6cc6c4d7c:MS2": {
     "bahis": 100.0,
     "bant": "2.45-2.55",
@@ -39,6 +54,21 @@
     "sonuc": "Kazandı",
     "sport": "soccer_efl_champ",
     "tercih": "MS 2 • Millwall"
+  },
+  "4e17fad141a9395cd652d186d98607ea:MS2": {
+    "bahis": 100.0,
+    "bant": "3.05-3.15",
+    "baslangic": "2026-12-29T19:45:00Z",
+    "dep": "Queens Park Rangers",
+    "ev": "Swansea City",
+    "event_id": "4e17fad141a9395cd652d186d98607ea",
+    "lig": "Championship",
+    "mac": "Swansea City - Queens Park Rangers",
+    "market": "MS2",
+    "pinnacle_secim": 3.07,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_efl_champ",
+    "tercih": "MS 2 • Queens Park Rangers"
   },
   "4ef09d78018f0bcc1c0d7365760e00a8:MS2": {
     "bahis": 100.0,
