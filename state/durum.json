@@ -28,7 +28,9 @@
     "45": "4ef09d78018f0bcc1c0d7365760e00a8",
     "46": "314e3c225a7fd237280c9630b2cec9f2",
     "47": "052cf565c951029b5c3a3fb75ba31b62",
-    "48": "4e17fad141a9395cd652d186d98607ea"
+    "48": "4e17fad141a9395cd652d186d98607ea",
+    "53": "052cf565c951029b5c3a3fb75ba31b62",
+    "54": "4e17fad141a9395cd652d186d98607ea"
   },
   "secimler": {
     "052cf565c951029b5c3a3fb75ba31b62": {
@@ -43,7 +45,11 @@
         }
       ],
       "ev": "Derby County",
-      "hatirlatildi": false,
+      "hatirlatildi": true,
+      "hatirlatma_oranlari": {
+        "MS1": 3.55,
+        "MS2": 2.23
+      },
       "lig": "Championship",
       "secim_zamani": "2026-12-28T07:50:51Z",
       "sport": "soccer_efl_champ"
@@ -60,7 +66,11 @@
         }
       ],
       "ev": "Swansea City",
-      "hatirlatildi": false,
+      "hatirlatildi": true,
+      "hatirlatma_oranlari": {
+        "MS1": 2.0,
+        "MS2": 3.71
+      },
       "lig": "Championship",
       "secim_zamani": "2026-12-28T07:50:51Z",
       "sport": "soccer_efl_champ"
