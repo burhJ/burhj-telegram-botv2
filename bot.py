@@ -3,7 +3,7 @@
 burhJ'nin Seçimleri -> Telegram bildirim botu (iki aşamalı + bahis defteri)
 
 AŞAMA 1 — Ön kontrol (maça ~ON_KONTROL_SAAT saat kala):
-  Maçın Pinnacle oranını 13 kuralla karşılaştırır; eşleşirse "yeni seçim"
+  Maçın Pinnacle oranını KURALLAR listesiyle karşılaştırır; eşleşirse "yeni seçim"
   mesajı atar ve o anki oranı kaydeder. (Backtest verisi football-data
   PSH/PSA, P>2.5 = kapanıştan 1-2 gün önceki oranlar.)
 
@@ -61,9 +61,15 @@ LIGLER = {
     "Liga Portugal": "soccer_portugal_primeira_liga",
     "Süper Lig": "soccer_turkey_super_league",
     "Serie A": "soccer_italy_serie_a",
+    "Premier League": "soccer_epl",
+    "La Liga": "soccer_spain_la_liga",
+    "Ligue 1": "soccer_france_ligue_one",
+    "Eredivisie": "soccer_netherlands_eredivisie",
 }
 
 # Sitedeki "Aktif Kurallar (13)" — (lig, market, bant alt, bant üst)
+# Market kodları: MS1 = MS 1 (Ev), MSX = MS X (Beraberlik), MS2 = MS 2 (Dep), U25 = 2.5 Üst
+# Beraberlik kuralı örneği: ("Serie A", "MSX", 3.25, 3.35),
 KURALLAR = [
     ("2. Bundesliga", "MS2", 2.45, 2.55),
     ("2. Bundesliga", "MS1", 3.15, 3.25),
@@ -78,9 +84,23 @@ KURALLAR = [
     ("Serie A", "MS2", 1.75, 1.85),
     ("Serie A", "MS2", 2.85, 2.95),
     ("Serie A", "MS2", 3.25, 3.35),
+    # --- MS X (Beraberlik) kuralları ---
+    ("Championship", "MSX", 4.05, 4.15),
+    ("Championship", "MSX", 4.25, 4.35),
+    ("Eredivisie", "MSX", 3.25, 3.35),
+    ("Eredivisie", "MSX", 3.35, 3.45),
+    ("Eredivisie", "MSX", 3.75, 3.85),
+    ("Eredivisie", "MSX", 3.85, 3.95),
+    ("La Liga", "MSX", 3.35, 3.45),
+    ("La Liga", "MSX", 3.95, 4.05),
+    ("La Liga", "MSX", 4.05, 4.15),
+    ("Ligue 1", "MSX", 3.95, 4.05),
+    ("Premier League", "MSX", 4.15, 4.25),
+    ("Serie A", "MSX", 4.15, 4.25),
 ]
 
-MARKET_AD = {"MS1": "MS 1 (Ev)", "MS2": "MS 2 (Dep)", "U25": "2.5 Üst"}
+MARKET_AD = {"MS1": "MS 1 (Ev)", "MSX": "MS X (Beraberlik)", "MS2": "MS 2 (Dep)", "U25": "2.5 Üst"}
+MARKET_SIRA = ["MS1", "MSX", "MS2", "U25"]
 CSV_SUTUNLAR = [
     "Tarih (TSİ)", "Lig", "Maç", "Tercih", "Kural Bandı",
     "Pinnacle (Seçim)", "Pinnacle (1 Saat Kala)", "Benim Oranım", "Bahis (TL)",
@@ -130,6 +150,8 @@ def tercih_metni(market, ev, dep):
         return f"MS 1 • {ev}"
     if market == "MS2":
         return f"MS 2 • {dep}"
+    if market == "MSX":
+        return "MS X • Beraberlik"
     return "2.5 Üst"
 
 
@@ -158,10 +180,13 @@ def durum_yukle(defter):
     d.setdefault("secimler", {})   # event_id -> seçim bilgisi (hatırlatma için)
     d.setdefault("mesajlar", {})   # telegram message_id -> event_id
     d.setdefault("tg_offset", 0)
+    d.setdefault("oransiz", {})    # event_id -> oranı bulunamayan son deneme
     d.pop("bildirim", None)
     simdi = datetime.now(timezone.utc)
     sinir = simdi - timedelta(days=SAKLAMA_GUN)
     d["kontrol"] = {i: t for i, t in d["kontrol"].items() if parse_iso(t) > sinir}
+    d["oransiz"] = {i: t for i, t in d["oransiz"].items()
+                    if parse_iso(t) > simdi - timedelta(days=2) and i not in d["kontrol"]}
 
     def bitmedi(eid):  # sonucu bekleyen (veya henüz deftere aktarılmamış) seçimi tut
         satirlar = [v for k, v in defter.items() if k.startswith(eid + ":")]
@@ -278,18 +303,36 @@ def yaklasan_maclar(sport, simdi, bitis):
     ) or []
 
 
-def mac_oranlari(lig, sport, event_id):
-    """{'MS1': 2.25, 'MS2': 3.1, 'U25': 1.6} gibi bir sözlük döndürür."""
+def lig_marketleri(lig):
     marketler = ["h2h"]
     if any(k[0] == lig and k[1] == "U25" for k in KURALLAR):
         marketler.append("totals")
+    return ",".join(marketler)
+
+
+def mac_oranlari(lig, sport, event_id):
+    """Tek maç: {'MS1': 2.25, 'MSX': 3.3, 'MS2': 3.1, 'U25': 1.6} gibi bir sözlük döndürür."""
     veri = odds_get(
         f"/sports/{sport}/events/{event_id}/odds",
-        bookmakers=BOOKMAKER, markets=",".join(marketler),
+        bookmakers=BOOKMAKER, markets=lig_marketleri(lig),
         oddsFormat="decimal", dateFormat="iso",
     )
-    if not veri:
-        return {}
+    return oranlari_ayristir(veri) if veri else {}
+
+
+def lig_oranlari_toplu(lig, sport, simdi, bitis):
+    """Bir ligin zaman aralığındaki BÜTÜN maçlarının oranını tek sorguda çeker
+    (maç sayısından bağımsız olarak market sayısı kadar kredi). {event_id: oranlar}"""
+    veri = odds_get(
+        f"/sports/{sport}/odds",
+        bookmakers=BOOKMAKER, markets=lig_marketleri(lig),
+        oddsFormat="decimal", dateFormat="iso",
+        commenceTimeFrom=iso_z(simdi), commenceTimeTo=iso_z(bitis),
+    ) or []
+    return {mac["id"]: oranlari_ayristir(mac) for mac in veri}
+
+
+def oranlari_ayristir(veri):
     oranlar = {}
     for bm in veri.get("bookmakers", []):
         if bm.get("key") != BOOKMAKER:
@@ -301,6 +344,8 @@ def mac_oranlari(lig, sport, event_id):
                         oranlar["MS1"] = o["price"]
                     elif o["name"] == veri["away_team"]:
                         oranlar["MS2"] = o["price"]
+                    elif o["name"] == "Draw":
+                        oranlar["MSX"] = o["price"]
                 elif m["key"] == "totals":
                     if o["name"] == "Over" and abs(float(o.get("point", 0)) - 2.5) < 1e-6:
                         oranlar["U25"] = o["price"]
@@ -442,7 +487,7 @@ def komut_yardim(defter):
     return ("🤖 <b>Komutlar</b>\n"
             "/ozet — Reel Beklenti, Senin Kazancın ve oran farkından kaynaklı kayıp\n"
             "/son5 — sonuçlanan son 5 bahis\n"
-            "/kurallar — aktif 13 kural\n\n"
+            f"/kurallar — aktif {len(KURALLAR)} kural\n\n"
             "✍️ Oran girmek için seçim, hatırlatma ya da sonuç mesajına <b>yanıt</b> olarak "
             "oranı yaz (ör. <code>2.44</code>), oynamadıysan <code>x</code>.\n"
             "⏱ Bot 10 dakikada bir çalıştığı için cevaplar birkaç dakika içinde gelir.")
@@ -541,7 +586,7 @@ def telegram_yanitlarini_isle(durum, defter):
             continue
 
         satirlar = sorted([k for k in defter if k.startswith(event_id + ":")],
-                          key=lambda k: ["MS1", "MS2", "U25"].index(defter[k]["market"]))
+                          key=lambda k: MARKET_SIRA.index(defter[k]["market"]))
         if not satirlar:
             continue
         if metin.lower() in ("x", "-", "yok", "oynamadım", "oynamadim", "almadım", "almadim"):
@@ -577,6 +622,8 @@ def kazandi_mi(market, ev_gol, dep_gol):
         return ev_gol > dep_gol
     if market == "MS2":
         return dep_gol > ev_gol
+    if market == "MSX":
+        return ev_gol == dep_gol
     return ev_gol + dep_gol >= 3   # 2.5 Üst
 
 
@@ -666,16 +713,30 @@ def asama1_on_kontrol(durum, defter, simdi):
             hata = True
             continue
 
-        for mac in maclar:
+        def beklemede(eid):  # oranı henüz yayınlanmamış maçı 3 saatte bir tekrar dene
+            t = durum["oransiz"].get(eid)
+            return t and simdi - parse_iso(t) < timedelta(hours=3)
+
+        yeni = [m for m in maclar if parse_iso(m["commence_time"]) > simdi
+                and m["id"] not in durum["kontrol"] and not beklemede(m["id"])]
+        if not yeni:
+            continue
+        try:
+            toplu = lig_oranlari_toplu(lig, sport, simdi, bitis)
+        except requests.RequestException as e:
+            log("  Oranlar alınamadı:", e)
+            hata = True
+            continue
+
+        for mac in yeni:
             ad = f"{mac['home_team']} - {mac['away_team']}"
-            if parse_iso(mac["commence_time"]) <= simdi or mac["id"] in durum["kontrol"]:
-                continue
-            try:
-                oranlar = mac_oranlari(lig, sport, mac["id"])
-            except requests.RequestException as e:
-                log(f"  {ad}: oran alınamadı:", e)
-                hata = True
-                continue
+            oranlar = toplu.get(mac["id"], {})
+            if not oranlar:
+                # Pinnacle henüz oran açmamış olabilir: kontrol edildi sayma, sonra tekrar dene
+                if parse_iso(mac["commence_time"]) - simdi > timedelta(minutes=PENCERE_DK):
+                    durum["oransiz"][mac["id"]] = iso_z(simdi)
+                    log(f"  {ad}: {BOOKMAKER} oranı henüz yok, 3 saat sonra tekrar denenecek.")
+                    continue
 
             eslesmeler = eslesen_kurallar(lig, oranlar)
             log(f"  {ad}: oranlar={oranlar or 'yok'} eşleşme={len(eslesmeler)}")
