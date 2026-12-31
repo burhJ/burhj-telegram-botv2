@@ -106,6 +106,36 @@
     "sport": "soccer_efl_champ",
     "tercih": "MS 2 • Middlesbrough"
   },
+  "5b81cd2df3e19c274d7ffdd0519c5c16:MSX": {
+    "bahis": 100.0,
+    "bant": "4.25-4.35",
+    "baslangic": "2027-01-01T15:00:00Z",
+    "dep": "Cardiff City",
+    "ev": "Southampton",
+    "event_id": "5b81cd2df3e19c274d7ffdd0519c5c16",
+    "lig": "Championship",
+    "mac": "Southampton - Cardiff City",
+    "market": "MSX",
+    "pinnacle_secim": 4.25,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_efl_champ",
+    "tercih": "MS X • Beraberlik"
+  },
+  "8cc0bbc69d1a1b718352a3202ab8fee9:MSX": {
+    "bahis": 100.0,
+    "bant": "4.05-4.15",
+    "baslangic": "2027-01-01T15:00:00Z",
+    "dep": "West Ham United",
+    "ev": "Bristol City",
+    "event_id": "8cc0bbc69d1a1b718352a3202ab8fee9",
+    "lig": "Championship",
+    "mac": "Bristol City - West Ham United",
+    "market": "MSX",
+    "pinnacle_secim": 4.13,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_efl_champ",
+    "tercih": "MS X • Beraberlik"
+  },
   "cfcbdc102bed265806a56fe1ccb83684:MS2": {
     "bahis": 100.0,
     "bant": "3.05-3.15",
