@@ -53,7 +53,9 @@
     "56": "4e17fad141a9395cd652d186d98607ea",
     "57": "8cc0bbc69d1a1b718352a3202ab8fee9",
     "58": "5b81cd2df3e19c274d7ffdd0519c5c16",
-    "61": "ff08e916069f446df13d7d0f27d89022"
+    "61": "ff08e916069f446df13d7d0f27d89022",
+    "62": "5b81cd2df3e19c274d7ffdd0519c5c16",
+    "63": "8cc0bbc69d1a1b718352a3202ab8fee9"
   },
   "oransiz": {},
   "secimler": {
@@ -69,7 +71,12 @@
         }
       ],
       "ev": "Southampton",
-      "hatirlatildi": false,
+      "hatirlatildi": true,
+      "hatirlatma_oranlari": {
+        "MS1": 1.93,
+        "MS2": 3.51,
+        "MSX": 4.39
+      },
       "lig": "Championship",
       "secim_zamani": "2026-12-31T03:01:14Z",
       "sport": "soccer_efl_champ"
@@ -86,7 +93,12 @@
         }
       ],
       "ev": "Bristol City",
-      "hatirlatildi": false,
+      "hatirlatildi": true,
+      "hatirlatma_oranlari": {
+        "MS1": 5.43,
+        "MS2": 1.63,
+        "MSX": 4.21
+      },
       "lig": "Championship",
       "secim_zamani": "2026-12-31T03:01:14Z",
       "sport": "soccer_efl_champ"

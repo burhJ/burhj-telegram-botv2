@@ -117,6 +117,7 @@
     "mac": "Southampton - Cardiff City",
     "market": "MSX",
     "pinnacle_secim": 4.25,
+    "pinnacle_son": 4.39,
     "sonuc": "Bekliyor",
     "sport": "soccer_efl_champ",
     "tercih": "MS X • Beraberlik"
@@ -134,6 +135,7 @@
     "market": "MSX",
     "oynandi": true,
     "pinnacle_secim": 4.13,
+    "pinnacle_son": 4.21,
     "sonuc": "Bekliyor",
     "sport": "soccer_efl_champ",
     "tercih": "MS X • Beraberlik"
