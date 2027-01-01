@@ -36,7 +36,8 @@
     "f5387f42bf1e682bd490c4fd05c42f4b": "2026-12-28T08:50:55Z",
     "f75d58e41afc77de7f5e1fbf892a579d": "2026-12-30T01:20:49Z",
     "f94ca803c14a81b25a10017e849d67d4": "2026-12-31T03:01:14Z",
-    "f965485de2969e890fa437e73a1855f3": "2026-12-31T03:01:14Z"
+    "f965485de2969e890fa437e73a1855f3": "2026-12-31T03:01:14Z",
+    "ff08e916069f446df13d7d0f27d89022": "2027-01-01T01:01:05Z"
   },
   "mesajlar": {
     "47": "052cf565c951029b5c3a3fb75ba31b62",
@@ -46,7 +47,8 @@
     "55": "052cf565c951029b5c3a3fb75ba31b62",
     "56": "4e17fad141a9395cd652d186d98607ea",
     "57": "8cc0bbc69d1a1b718352a3202ab8fee9",
-    "58": "5b81cd2df3e19c274d7ffdd0519c5c16"
+    "58": "5b81cd2df3e19c274d7ffdd0519c5c16",
+    "61": "ff08e916069f446df13d7d0f27d89022"
   },
   "oransiz": {},
   "secimler": {
@@ -83,6 +85,23 @@
       "lig": "Championship",
       "secim_zamani": "2026-12-31T03:01:14Z",
       "sport": "soccer_efl_champ"
+    },
+    "ff08e916069f446df13d7d0f27d89022": {
+      "baslangic": "2027-01-02T13:00:00Z",
+      "dep": "Atlético Madrid",
+      "eslesmeler": [
+        {
+          "alt": 4.05,
+          "market": "MSX",
+          "oran": 4.12,
+          "ust": 4.15
+        }
+      ],
+      "ev": "Rayo Vallecano",
+      "hatirlatildi": false,
+      "lig": "La Liga",
+      "secim_zamani": "2027-01-01T01:01:05Z",
+      "sport": "soccer_spain_la_liga"
     }
   },
   "son_canlilik": "2026-12-17T22:33:32Z",

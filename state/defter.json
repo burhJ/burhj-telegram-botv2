@@ -200,5 +200,20 @@
     "sonuc": "Kaybetti",
     "sport": "soccer_efl_champ",
     "tercih": "MS 2 • Wolverhampton Wanderers"
+  },
+  "ff08e916069f446df13d7d0f27d89022:MSX": {
+    "bahis": 100.0,
+    "bant": "4.05-4.15",
+    "baslangic": "2027-01-02T13:00:00Z",
+    "dep": "Atlético Madrid",
+    "ev": "Rayo Vallecano",
+    "event_id": "ff08e916069f446df13d7d0f27d89022",
+    "lig": "La Liga",
+    "mac": "Rayo Vallecano - Atlético Madrid",
+    "market": "MSX",
+    "pinnacle_secim": 4.12,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_spain_la_liga",
+    "tercih": "MS X • Beraberlik"
   }
 }
