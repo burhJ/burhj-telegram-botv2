@@ -15,6 +15,7 @@
     "464abd87432358deb60b0523b305bb33": "2026-12-31T03:01:14Z",
     "4702c08839779282168d2aa43c5574e3": "2027-01-01T08:01:05Z",
     "4a44ba4af189b53114dec27d2732e98e": "2027-01-01T23:30:52Z",
+    "53155e04237a95a51fdf43b877839d10": "2027-01-02T01:01:04Z",
     "548e3a827dcbe0ca258fc8b87c6cf651": "2027-01-01T05:01:08Z",
     "59173e89b34c91bdb63264dfe7bc8d44": "2026-12-30T01:20:49Z",
     "5b81cd2df3e19c274d7ffdd0519c5c16": "2026-12-31T03:01:14Z",
@@ -58,10 +59,28 @@
     "62": "5b81cd2df3e19c274d7ffdd0519c5c16",
     "63": "8cc0bbc69d1a1b718352a3202ab8fee9",
     "66": "5b81cd2df3e19c274d7ffdd0519c5c16",
-    "67": "8cc0bbc69d1a1b718352a3202ab8fee9"
+    "67": "8cc0bbc69d1a1b718352a3202ab8fee9",
+    "69": "53155e04237a95a51fdf43b877839d10"
   },
   "oransiz": {},
   "secimler": {
+    "53155e04237a95a51fdf43b877839d10": {
+      "baslangic": "2027-01-03T13:00:00Z",
+      "dep": "Sevilla",
+      "eslesmeler": [
+        {
+          "alt": 3.95,
+          "market": "MSX",
+          "oran": 4.01,
+          "ust": 4.05
+        }
+      ],
+      "ev": "Villarreal",
+      "hatirlatildi": false,
+      "lig": "La Liga",
+      "secim_zamani": "2027-01-02T01:01:04Z",
+      "sport": "soccer_spain_la_liga"
+    },
     "5b81cd2df3e19c274d7ffdd0519c5c16": {
       "baslangic": "2027-01-01T15:00:00Z",
       "dep": "Cardiff City",

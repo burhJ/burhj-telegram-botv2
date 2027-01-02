@@ -106,6 +106,21 @@
     "sport": "soccer_efl_champ",
     "tercih": "MS 2 • Middlesbrough"
   },
+  "53155e04237a95a51fdf43b877839d10:MSX": {
+    "bahis": 100.0,
+    "bant": "3.95-4.05",
+    "baslangic": "2027-01-03T13:00:00Z",
+    "dep": "Sevilla",
+    "ev": "Villarreal",
+    "event_id": "53155e04237a95a51fdf43b877839d10",
+    "lig": "La Liga",
+    "mac": "Villarreal - Sevilla",
+    "market": "MSX",
+    "pinnacle_secim": 4.01,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_spain_la_liga",
+    "tercih": "MS X • Beraberlik"
+  },
   "5b81cd2df3e19c274d7ffdd0519c5c16:MSX": {
     "bahis": 100.0,
     "bant": "4.25-4.35",
