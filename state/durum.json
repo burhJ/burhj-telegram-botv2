@@ -76,7 +76,8 @@
     "66": "5b81cd2df3e19c274d7ffdd0519c5c16",
     "67": "8cc0bbc69d1a1b718352a3202ab8fee9",
     "69": "53155e04237a95a51fdf43b877839d10",
-    "70": "71ae98755d91051c7f0644ef3f811520"
+    "70": "71ae98755d91051c7f0644ef3f811520",
+    "71": "ff08e916069f446df13d7d0f27d89022"
   },
   "oransiz": {},
   "secimler": {
@@ -170,7 +171,12 @@
         }
       ],
       "ev": "Rayo Vallecano",
-      "hatirlatildi": false,
+      "hatirlatildi": true,
+      "hatirlatma_oranlari": {
+        "MS1": 5.23,
+        "MS2": 1.67,
+        "MSX": 4.18
+      },
       "lig": "La Liga",
       "secim_zamani": "2027-01-01T01:01:05Z",
       "sport": "soccer_spain_la_liga"
