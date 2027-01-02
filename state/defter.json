@@ -143,6 +143,21 @@
     "sport": "soccer_efl_champ",
     "tercih": "MS X • Beraberlik"
   },
+  "71ae98755d91051c7f0644ef3f811520:MSX": {
+    "bahis": 100.0,
+    "bant": "4.15-4.25",
+    "baslangic": "2027-01-03T16:30:00Z",
+    "dep": "Tottenham Hotspur",
+    "ev": "Manchester City",
+    "event_id": "71ae98755d91051c7f0644ef3f811520",
+    "lig": "Premier League",
+    "mac": "Manchester City - Tottenham Hotspur",
+    "market": "MSX",
+    "pinnacle_secim": 4.15,
+    "sonuc": "Bekliyor",
+    "sport": "soccer_epl",
+    "tercih": "MS X • Beraberlik"
+  },
   "8cc0bbc69d1a1b718352a3202ab8fee9:MSX": {
     "bahis": 100.0,
     "bant": "4.05-4.15",

@@ -28,6 +28,7 @@
     "65fb374c9824e5fc73c075002d5bf2d9": "2027-01-01T03:01:10Z",
     "6776264263d5e568f589adf3611aea7b": "2027-01-02T02:01:06Z",
     "7173e037440dfe4d2677523af25d7a9c": "2026-12-30T01:20:49Z",
+    "71ae98755d91051c7f0644ef3f811520": "2027-01-02T04:30:56Z",
     "876fa4d62384387aca6823494816dd84": "2026-12-31T03:01:14Z",
     "8cc0bbc69d1a1b718352a3202ab8fee9": "2026-12-31T03:01:14Z",
     "8f6ffa84b862696e58ac925c172d29dc": "2027-01-01T08:01:05Z",
@@ -68,7 +69,8 @@
     "63": "8cc0bbc69d1a1b718352a3202ab8fee9",
     "66": "5b81cd2df3e19c274d7ffdd0519c5c16",
     "67": "8cc0bbc69d1a1b718352a3202ab8fee9",
-    "69": "53155e04237a95a51fdf43b877839d10"
+    "69": "53155e04237a95a51fdf43b877839d10",
+    "70": "71ae98755d91051c7f0644ef3f811520"
   },
   "oransiz": {},
   "secimler": {
@@ -110,6 +112,23 @@
       "lig": "Championship",
       "secim_zamani": "2026-12-31T03:01:14Z",
       "sport": "soccer_efl_champ"
+    },
+    "71ae98755d91051c7f0644ef3f811520": {
+      "baslangic": "2027-01-03T16:30:00Z",
+      "dep": "Tottenham Hotspur",
+      "eslesmeler": [
+        {
+          "alt": 4.15,
+          "market": "MSX",
+          "oran": 4.15,
+          "ust": 4.25
+        }
+      ],
+      "ev": "Manchester City",
+      "hatirlatildi": false,
+      "lig": "Premier League",
+      "secim_zamani": "2027-01-02T04:30:56Z",
+      "sport": "soccer_epl"
     },
     "8cc0bbc69d1a1b718352a3202ab8fee9": {
       "baslangic": "2027-01-01T15:00:00Z",
