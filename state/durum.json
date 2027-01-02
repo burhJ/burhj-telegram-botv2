@@ -98,28 +98,6 @@
       "secim_zamani": "2027-01-02T01:01:04Z",
       "sport": "soccer_spain_la_liga"
     },
-    "5b81cd2df3e19c274d7ffdd0519c5c16": {
-      "baslangic": "2027-01-01T15:00:00Z",
-      "dep": "Cardiff City",
-      "eslesmeler": [
-        {
-          "alt": 4.25,
-          "market": "MSX",
-          "oran": 4.25,
-          "ust": 4.35
-        }
-      ],
-      "ev": "Southampton",
-      "hatirlatildi": true,
-      "hatirlatma_oranlari": {
-        "MS1": 1.93,
-        "MS2": 3.51,
-        "MSX": 4.39
-      },
-      "lig": "Championship",
-      "secim_zamani": "2026-12-31T03:01:14Z",
-      "sport": "soccer_efl_champ"
-    },
     "71ae98755d91051c7f0644ef3f811520": {
       "baslangic": "2027-01-03T16:30:00Z",
       "dep": "Tottenham Hotspur",
@@ -136,28 +114,6 @@
       "lig": "Premier League",
       "secim_zamani": "2027-01-02T04:30:56Z",
       "sport": "soccer_epl"
-    },
-    "8cc0bbc69d1a1b718352a3202ab8fee9": {
-      "baslangic": "2027-01-01T15:00:00Z",
-      "dep": "West Ham United",
-      "eslesmeler": [
-        {
-          "alt": 4.05,
-          "market": "MSX",
-          "oran": 4.13,
-          "ust": 4.15
-        }
-      ],
-      "ev": "Bristol City",
-      "hatirlatildi": true,
-      "hatirlatma_oranlari": {
-        "MS1": 5.43,
-        "MS2": 1.63,
-        "MSX": 4.21
-      },
-      "lig": "Championship",
-      "secim_zamani": "2026-12-31T03:01:14Z",
-      "sport": "soccer_efl_champ"
     },
     "ff08e916069f446df13d7d0f27d89022": {
       "baslangic": "2027-01-02T13:00:00Z",
